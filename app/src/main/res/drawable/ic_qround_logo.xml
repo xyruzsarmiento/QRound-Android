@@ -1,0 +1,88 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- Outer Q / Magnifier Ring -->
+    <path android:pathData="M46,8 C25.01,8 8,25.01 8,46 C8,66.99 25.01,84 46,84 C66.99,84 84,66.99 84,46 C84,25.01 66.99,8 46,8 Z M46,20 C60.36,20 72,31.64 72,46 C72,60.36 60.36,72 46,72 C31.64,72 20,60.36 20,46 C20,31.64 31.64,20 46,20 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="84"
+                android:endY="84"
+                android:startX="12"
+                android:startY="10"
+                android:type="linear">
+                <item
+                    android:color="#B366F9"
+                    android:offset="0.0" />
+                <item
+                    android:color="#7C3AED"
+                    android:offset="0.52" />
+                <item
+                    android:color="#5B21B6"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Diagonal Q Handle -->
+    <path
+        android:pathData="M67.5,67.5 L87,87"
+        android:strokeLineCap="round"
+        android:strokeWidth="13.5">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="91"
+                android:endY="91"
+                android:startX="63"
+                android:startY="63"
+                android:type="linear">
+                <item
+                    android:color="#7C3AED"
+                    android:offset="0.0" />
+                <item
+                    android:color="#5B21B6"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Crisp White Inner Card for QR -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M29,23 L63,23 A6,6 0 0,1 69,29 L69,63 A6,6 0 0,1 63,69 L29,69 A6,6 0 0,1 23,63 L23,29 A6,6 0 0,1 29,23 Z" />
+
+    <!-- QR Finder Pattern: Top-Left -->
+    <path
+        android:fillColor="#1E1233"
+        android:fillType="evenOdd"
+        android:pathData="M28,28 H42 V42 H28 Z M31,31 V39 H39 V31 Z" />
+    <path
+        android:fillColor="#1E1233"
+        android:pathData="M33.2,33.2 H36.8 V36.8 H33.2 Z" />
+
+    <!-- QR Finder Pattern: Top-Right -->
+    <path
+        android:fillColor="#1E1233"
+        android:fillType="evenOdd"
+        android:pathData="M50,28 H64 V42 H50 Z M53,31 V39 H61 V31 Z" />
+    <path
+        android:fillColor="#1E1233"
+        android:pathData="M55.2,33.2 H58.8 V36.8 H55.2 Z" />
+
+    <!-- QR Finder Pattern: Bottom-Left -->
+    <path
+        android:fillColor="#1E1233"
+        android:fillType="evenOdd"
+        android:pathData="M28,50 H42 V64 H28 Z M31,53 V61 H39 V53 Z" />
+    <path
+        android:fillColor="#1E1233"
+        android:pathData="M33.2,55.2 H36.8 V58.8 H33.2 Z" />
+
+    <!-- QR Data Modules -->
+    <path
+        android:fillColor="#1E1233"
+        android:pathData="M44.5,28 H47.5 V31 H44.5 Z M44.5,33.5 H47.5 V37 H44.5 Z M44.5,39.5 H47.5 V42.5 H44.5 Z M28,44.5 H31 V47.5 H28 Z M33.5,44.5 H37.5 V47.5 H33.5 Z M40,44.5 H47.5 V47.5 H40 Z M50,44.5 H53.5 V47.5 H50 Z M56,44.5 H59.5 V47.5 H56 Z M61.5,44.5 H64 V47.5 H61.5 Z M44.5,50 H47.5 V54 H44.5 Z M50,50 H55 V55 H50 Z M58,50 H64 V53 H58 Z M44.5,56.5 H47.5 V64 H44.5 Z M50,58 H54 V64 H50 Z M56.5,55.5 H60 V59 H56.5 Z M61,55.5 H64 V60 H61 Z M57,61 H64 V64 H57 Z" />
+</vector>
