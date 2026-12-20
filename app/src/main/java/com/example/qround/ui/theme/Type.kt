@@ -6,9 +6,16 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-private val QRoundFontFamily = FontFamily.SansSerif
+private val QRoundFontFamily = FontFamily(
+    androidx.compose.ui.text.font.Font(com.example.qround.R.font.dm_400),
+    androidx.compose.ui.text.font.Font(com.example.qround.R.font.dm_500, FontWeight.Medium),
+    androidx.compose.ui.text.font.Font(com.example.qround.R.font.dm_600, FontWeight.SemiBold),
+    androidx.compose.ui.text.font.Font(com.example.qround.R.font.dm_700, FontWeight.Bold)
+)
 
 val QRoundTypography = Typography(
+    bodyLarge = TextStyle(fontFamily = QRoundFontFamily, fontSize = 16.sp, lineHeight = 23.sp),
+    titleSmall = TextStyle(fontFamily = QRoundFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp),
     headlineMedium = TextStyle(
         fontFamily = QRoundFontFamily,
         fontWeight = FontWeight.Bold,

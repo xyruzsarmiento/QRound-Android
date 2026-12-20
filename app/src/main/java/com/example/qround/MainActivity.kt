@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.IntentCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -91,6 +92,7 @@ class MainActivity : ComponentActivity() {
 private fun QRoundApp(viewModel: QrOrganizerViewModel) {
     val homeUiState by viewModel.homeUiState.collectAsStateWithLifecycle()
     val updateInfo by viewModel.updateInfo.collectAsStateWithLifecycle()
+    val otaDownloadState by viewModel.otaDownloadState.collectAsStateWithLifecycle()
     val activeDetailId by viewModel.activeDetailId.collectAsStateWithLifecycle()
     val isScannerOpen by viewModel.isScannerOpen.collectAsStateWithLifecycle()
     val isExtractingUpload by viewModel.isExtractingUpload.collectAsStateWithLifecycle()
@@ -99,6 +101,7 @@ private fun QRoundApp(viewModel: QrOrganizerViewModel) {
     val formState by viewModel.formState.collectAsStateWithLifecycle()
     val detailItem by viewModel.detailItem.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { message ->
@@ -120,7 +123,8 @@ private fun QRoundApp(viewModel: QrOrganizerViewModel) {
         onDeleteQr = viewModel::deleteQrCode,
         loadBitmap = viewModel::loadSavedBitmap,
         getShareUri = viewModel::getShareUri,
-        saveQrImage = viewModel::saveQrToGallery
+        saveQrImage = viewModel::saveQrToGallery,
+        onCheckForUpdates = { viewModel.checkForUpdates(isManualCheck = true) }
     )
 
     if (isScannerOpen) {
@@ -168,10 +172,14 @@ private fun QRoundApp(viewModel: QrOrganizerViewModel) {
         )
     }
 
-    if (updateInfo != null) {
+    val currentUpdateInfo = updateInfo
+    if (currentUpdateInfo != null) {
         UpdateDialog(
-            latestVersionName = updateInfo!!.versionName,
-            updateUrl = updateInfo!!.updateUrl
+            versionInfo = currentUpdateInfo,
+            downloadState = otaDownloadState,
+            onStartDownload = { viewModel.startOtaDownload(currentUpdateInfo) },
+            onInstallApk = { apkFile -> viewModel.installDownloadedApk(context, apkFile) },
+            onDismiss = viewModel::dismissUpdateDialog
         )
     }
 }

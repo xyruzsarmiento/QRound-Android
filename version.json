@@ -1,0 +1,9 @@
+{
+  "versionCode": 9,
+  "versionName": "1.8.0",
+  "apkUrl": "https://github.com/xyruzsarmiento/QRound-Website/releases/download/android/QRound.apk",
+  "updateUrl": "https://qround-website.vercel.app",
+  "releaseNotes": "- Performance and scanning improvements\n- Updated UI design\n- Bug fixes",
+  "isMandatory": false,
+  "fileSize": 15728640
+}

@@ -10,57 +10,18 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AddPhotoAlternate
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Group
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PushPin
-import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -68,10 +29,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.qround.data.OwnerType
 import com.example.qround.data.QrCodeEntity
 import com.example.qround.ui.AddEditFormState
-import com.example.qround.ui.components.QRoundFilterPill
 import com.example.qround.ui.components.QrBitmapFrame
 import com.example.qround.ui.theme.QRoundColors
 import com.example.qround.ui.theme.QRoundTheme
@@ -141,10 +102,11 @@ fun AddEditQrSheetContent(
     val textFieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = QRoundColors.PrimaryPurple,
         unfocusedBorderColor = QRoundColors.Border,
-        focusedContainerColor = QRoundColors.Background,
-        unfocusedContainerColor = QRoundColors.Background,
+        focusedContainerColor = QRoundColors.Mist,
+        unfocusedContainerColor = Color.White,
         cursorColor = QRoundColors.PrimaryPurple,
-        focusedLabelColor = QRoundColors.PrimaryPurple
+        focusedLabelColor = QRoundColors.PrimaryPurple,
+        unfocusedLabelColor = QRoundColors.SecondaryText
     )
 
     Column(
@@ -154,143 +116,35 @@ fun AddEditQrSheetContent(
             .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
-            .padding(bottom = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = if (isEditing) "Edit QR Code" else "Add QR Code",
-                style = MaterialTheme.typography.titleLarge,
-                color = QRoundColors.PrimaryText
-            )
-            Surface(
-                shape = CircleShape,
-                color = QRoundColors.SoftLavenderSurface,
-                border = BorderStroke(1.dp, QRoundColors.Border)
-            ) {
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = "Close",
-                        tint = QRoundColors.DeepPurple,
-                        modifier = Modifier.size(18.dp)
-                    )
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(if (isEditing) "Edit code" else "Add to wallet", Modifier.weight(1f),
+                style = MaterialTheme.typography.headlineMedium)
+            IconButton(onDismiss) { Icon(Icons.Rounded.Close, "Close") }
+        }
+        Surface(color = QRoundColors.Mist, shape = RoundedCornerShape(18.dp)) {
+            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                QrBitmapFrame(formState.previewBitmap, "QR preview", Modifier.size(88.dp))
+                Column(Modifier.padding(start = 12.dp)) {
+                    if (formState.isInspectingImage) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Text(when {
+                        formState.isInspectingImage -> "Reading image..."
+                        hasQrPreview -> "QR code ready"
+                        else -> "Choose a QR image"
+                    }, style = MaterialTheme.typography.titleMedium)
+                    TextButton({
+                        photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }, enabled = saveEnabled, contentPadding = PaddingValues(0.dp)) {
+                        Text(if (hasQrPreview) "Replace image" else "Open gallery")
+                    }
                 }
             }
         }
-
-        // Clean 1:1 square QR preview on white card
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = QRoundColors.Background,
-            border = BorderStroke(1.dp, QRoundColors.Border),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, QRoundColors.Border),
-                    modifier = Modifier
-                        .size(168.dp)
-                        .aspectRatio(1f)
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        QrBitmapFrame(
-                            bitmap = formState.previewBitmap,
-                            contentDescription = "Extracted QR code preview",
-                            modifier = Modifier.fillMaxSize(),
-                            framePadding = 10.dp,
-                            cornerRadius = 16.dp,
-                            containerColor = Color.White
-                        )
-
-                        if (formState.isInspectingImage) {
-                            Surface(
-                                shape = RoundedCornerShape(16.dp),
-                                color = Color.White.copy(alpha = 0.86f),
-                                modifier = Modifier.fillMaxSize()
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator(color = QRoundColors.PrimaryPurple)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (hasQrPreview && !formState.isInspectingImage) {
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = QRoundColors.Lavender,
-                        border = BorderStroke(1.dp, QRoundColors.Border)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.CheckCircle,
-                                contentDescription = null,
-                                tint = QRoundColors.PrimaryPurple,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = "QR detected successfully",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = QRoundColors.DeepPurple
-                            )
-                        }
-                    }
-                }
-
-                if (isEditing) {
-                    FilledTonalButton(
-                        onClick = {
-                            photoPickerLauncher.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                            )
-                        },
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.AddPhotoAlternate,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Replace QR Image")
-                    }
-                }
-
-                if (formState.imageError != null) {
-                    Text(
-                        text = formState.imageError,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = QRoundColors.ErrorRed
-                    )
-                }
-            }
-        }
-
-        // Non-blocking duplicate QR warning
+        formState.imageError?.let { Text(it, color = QRoundColors.ErrorRed) }
+        // Duplicate Warning Banner (Non-blocking)
         val duplicate = formState.duplicateMatch
         AnimatedVisibility(
             visible = duplicate != null,
@@ -305,12 +159,18 @@ fun AddEditQrSheetContent(
             }
         }
 
+        // 3. QR Name Text Input Component
         OutlinedTextField(
             value = formState.title,
             onValueChange = onTitleChanged,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("QR Name *") },
-            placeholder = { Text("Enter QR name") },
+            label = {
+                Text(
+                    text = "QR Name *",
+                    fontWeight = FontWeight.SemiBold
+                )
+            },
+            placeholder = { Text("e.g. Coffee rewards") },
             isError = formState.titleError != null,
             supportingText = formState.titleError?.let { error ->
                 { Text(error) }
@@ -324,45 +184,24 @@ fun AddEditQrSheetContent(
             )
         )
 
+        // 4. QR Ownership Segmented Selection
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "QR Ownership *",
-                style = MaterialTheme.typography.labelLarge,
+                text = "Who owns this code?",
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = FontWeight.SemiBold
+                ),
                 color = QRoundColors.PrimaryText
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                QRoundFilterPill(
-                    label = "My QR",
-                    selected = formState.ownerType == OwnerType.MINE,
-                    onClick = { onOwnerTypeChanged(OwnerType.MINE) },
-                    modifier = Modifier.weight(1f),
-                    leadingIcon = { tint ->
-                        Icon(
-                            imageVector = Icons.Rounded.Person,
-                            contentDescription = null,
-                            tint = tint,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                )
-                QRoundFilterPill(
-                    label = "Someone else's QR",
-                    selected = formState.ownerType == OwnerType.OTHERS,
-                    onClick = { onOwnerTypeChanged(OwnerType.OTHERS) },
-                    modifier = Modifier.weight(1f),
-                    leadingIcon = { tint ->
-                        Icon(
-                            imageVector = Icons.Rounded.Group,
-                            contentDescription = null,
-                            tint = tint,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(OwnerType.MINE to "My QR", OwnerType.OTHERS to "Someone else's QR").forEach { (owner,label) ->
+                    FilterChip(selected = formState.ownerType == owner, onClick = { onOwnerTypeChanged(owner) },
+                        label = { Text(label) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                        leadingIcon = { Icon(if (owner == OwnerType.MINE) Icons.Rounded.Person else Icons.Rounded.Group, null, Modifier.size(18.dp)) },
+                        shape = RoundedCornerShape(14.dp))
+                }
             }
         }
 
@@ -375,7 +214,12 @@ fun AddEditQrSheetContent(
                 value = formState.ownerName,
                 onValueChange = onOwnerNameChanged,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Owner's Name *") },
+                label = {
+                    Text(
+                        text = "Owner's Name *",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
                 placeholder = { Text("Enter owner's name") },
                 isError = formState.ownerNameError != null,
                 supportingText = formState.ownerNameError?.let { error ->
@@ -391,14 +235,15 @@ fun AddEditQrSheetContent(
             )
         }
 
+        // 5. Notes Text Input
         OutlinedTextField(
             value = formState.notes,
             onValueChange = onNotesChanged,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Notes (optional)") },
-            placeholder = { Text("Add a note about this QR...") },
+            label = { Text("Notes (Optional)") },
+            placeholder = { Text("Add notes about this QR...") },
             minLines = 2,
-            maxLines = 4,
+            maxLines = 5,
             shape = RoundedCornerShape(16.dp),
             colors = textFieldColors,
             keyboardOptions = KeyboardOptions(
@@ -406,119 +251,19 @@ fun AddEditQrSheetContent(
             )
         )
 
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = QRoundColors.Background,
-            border = BorderStroke(1.dp, QRoundColors.Border),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.PushPin,
-                        contentDescription = null,
-                        tint = QRoundColors.PrimaryPurple
-                    )
-                    Column {
-                        Text(
-                            text = "Pin to top",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = QRoundColors.PrimaryText
-                        )
-                        Text(
-                            text = "Keep this QR at the top of your collection.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = QRoundColors.SecondaryText
-                        )
-                    }
-                }
-
-                Switch(
-                    checked = formState.isPinned,
-                    onCheckedChange = onPinnedChanged,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = QRoundColors.PrimaryPurple,
-                        uncheckedBorderColor = QRoundColors.Border
-                    )
-                )
-            }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.PushPin, null, tint = QRoundColors.PrimaryPurple)
+            Text("Pin to top", Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
+            Switch(formState.isPinned, onPinnedChanged)
         }
-
-        val ctaShape = RoundedCornerShape(18.dp)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp)
-                .shadow(
-                    elevation = if (saveEnabled) 8.dp else 0.dp,
-                    shape = ctaShape,
-                    ambientColor = QRoundColors.PrimaryPurple.copy(alpha = 0.35f),
-                    spotColor = QRoundColors.DeepPurple.copy(alpha = 0.35f)
-                )
-                .clip(ctaShape)
-                .background(
-                    brush = QRoundColors.PrimaryGradient,
-                    alpha = if (saveEnabled || formState.saveSuccess) 1f else 0.55f
-                )
-                .clickable(enabled = saveEnabled, onClick = onSave),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                when {
-                    formState.isSaving -> {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp,
-                            color = Color.White
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "Saving...",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White
-                        )
-                    }
-
-                    formState.saveSuccess -> {
-                        Icon(
-                            imageVector = Icons.Rounded.Check,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Saved!",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White
-                        )
-                    }
-
-                    else -> {
-                        Text(
-                            text = "Save QR",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White
-                        )
-                    }
-                }
-            }
+        Button(onClick = onSave, enabled = saveEnabled, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+            shape = RoundedCornerShape(16.dp)) {
+            Text(when {
+                formState.saveSuccess -> "Saved"
+                formState.isSaving -> "Saving..."
+                isEditing -> "Save changes"
+                else -> "Save to wallet"
+            })
         }
     }
 }
@@ -583,6 +328,7 @@ private fun AddEditQrSheetContentPreview() {
     QRoundTheme {
         AddEditQrSheetContent(
             formState = AddEditFormState(
+                editingId = 1L,
                 title = "Martin's Maya",
                 ownerType = OwnerType.OTHERS,
                 ownerName = "Martin Tan",

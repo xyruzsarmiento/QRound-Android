@@ -8,12 +8,6 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview as CameraPreview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -245,40 +239,17 @@ fun QrScannerModal(
                 }
             }
 
-            // Top scanner controls
+
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth().background(QRoundColors.PrimaryText)
+                    .statusBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ScannerControlCircle(
-                    onClick = onDismiss,
-                    contentDescription = "Close scanner"
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = "Close scanner",
-                        tint = Color.White,
-                        modifier = Modifier.size(22.dp)
-                    )
+                ScannerControlCircle(onDismiss, "Close scanner") {
+                    Icon(Icons.Rounded.Close, null, tint = Color.White)
                 }
-
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = Color.Black.copy(alpha = 0.45f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f))
-                ) {
-                    Text(
-                        text = "Scan QR Code",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                    )
-                }
-
+                Text("Scan a code", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center, color = Color.White)
                 if (hasFlashUnit) {
                     ScannerControlCircle(
                         onClick = {
@@ -301,7 +272,7 @@ fun QrScannerModal(
                         )
                     }
                 } else {
-                    Spacer(modifier = Modifier.size(44.dp))
+                    Spacer(modifier = Modifier.size(48.dp))
                 }
             }
 
@@ -313,14 +284,14 @@ fun QrScannerModal(
                         .navigationBarsPadding()
                         .padding(horizontal = 24.dp, vertical = 32.dp),
                     shape = RoundedCornerShape(20.dp),
-                    color = Color.Black.copy(alpha = 0.56f),
+                    color = Color.White,
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
                 ) {
                     Text(
-                        text = "Align a QR code inside the frame — it scans automatically",
+                        text = "Center the QR in the frame to scan",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        color = Color.White,
+                        color = QRoundColors.PrimaryText,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp)
                     )
@@ -342,7 +313,7 @@ private fun ScannerControlCircle(
         color = if (highlighted) {
             QRoundColors.PrimaryPurple.copy(alpha = 0.9f)
         } else {
-            Color.Black.copy(alpha = 0.45f)
+            Color.White.copy(alpha = .12f)
         },
         border = BorderStroke(
             width = 1.dp,
@@ -352,7 +323,7 @@ private fun ScannerControlCircle(
         IconButton(
             onClick = onClick,
             modifier = Modifier
-                .size(44.dp)
+                .size(48.dp)
                 .semantics { this.contentDescription = contentDescription }
         ) {
             Box(contentAlignment = Alignment.Center) {
@@ -366,23 +337,12 @@ private fun ScannerControlCircle(
 private fun ScannerReticleOverlay(
     modifier: Modifier = Modifier
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "scanner_laser")
-    val laserProgress by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1900, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "laser_progress"
-    )
-
     Canvas(
         modifier = modifier.graphicsLayer {
             compositingStrategy = CompositingStrategy.Offscreen
         }
     ) {
-        val frameSize = minOf(size.width, size.height) * 0.68f
+        val frameSize = minOf(size.width, size.height) * 0.64f
         val left = (size.width - frameSize) / 2f
         val top = (size.height - frameSize) / 2f
         val right = left + frameSize
@@ -390,7 +350,7 @@ private fun ScannerReticleOverlay(
         val cornerRadius = 28.dp.toPx()
 
         // Dimmed backdrop
-        drawRect(color = Color.Black.copy(alpha = 0.54f))
+        drawRect(color = QRoundColors.PrimaryText.copy(alpha = .75f))
 
         // Rounded square transparent cutout
         drawRoundRect(
@@ -410,43 +370,10 @@ private fun ScannerReticleOverlay(
             style = Stroke(width = 1.5.dp.toPx())
         )
 
-        // Animated purple scanning laser inside the frame
-        val laserInset = 18.dp.toPx()
-        val laserY = top + laserInset + (frameSize - laserInset * 2f) * laserProgress
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(
-                    Color.Transparent,
-                    QRoundColors.LightPurple.copy(alpha = 0.35f),
-                    Color.Transparent
-                ),
-                startY = laserY - 14.dp.toPx(),
-                endY = laserY + 14.dp.toPx()
-            ),
-            topLeft = Offset(left + 12.dp.toPx(), laserY - 14.dp.toPx()),
-            size = Size(frameSize - 24.dp.toPx(), 28.dp.toPx())
-        )
-        drawLine(
-            brush = Brush.horizontalGradient(
-                colors = listOf(
-                    Color.Transparent,
-                    QRoundColors.LightPurple,
-                    QRoundColors.PrimaryPurple,
-                    QRoundColors.LightPurple,
-                    Color.Transparent
-                )
-            ),
-            start = Offset(left + 14.dp.toPx(), laserY),
-            end = Offset(right - 14.dp.toPx(), laserY),
-            strokeWidth = 2.5.dp.toPx(),
-            cap = StrokeCap.Round
-        )
-
-        // Purple rounded corner brackets
         val bracketStroke = 4.dp.toPx()
         val leg = 26.dp.toPx()
         val bracketBrush = Brush.linearGradient(
-            colors = listOf(QRoundColors.LightPurple, QRoundColors.PrimaryPurple),
+            colors = listOf(Color.White, Color(0xFFC4B5FD)),
             start = Offset(left, top),
             end = Offset(right, bottom)
         )

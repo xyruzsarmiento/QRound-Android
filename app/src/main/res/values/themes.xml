@@ -5,7 +5,7 @@
 
     <style name="Theme.QRound.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/white</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/qround_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/festive_qround_logo_with_santa_hat</item>
         <item name="postSplashScreenTheme">@style/Theme.QRound</item>
     </style>
 </resources>

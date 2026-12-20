@@ -4,6 +4,15 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val releaseMetadata = groovy.json.JsonSlurper().parse(rootProject.file("version.json")) as Map<*, *>
+val appVersionCode = (releaseMetadata["versionCode"] as? Number)?.toInt()
+    ?: error("version.json must define a numeric versionCode")
+val appVersionName = releaseMetadata["versionName"] as? String
+    ?: error("version.json must define a string versionName")
+require(appVersionCode > 0 && appVersionName.isNotBlank()) {
+    "version.json must define a positive versionCode and non-empty versionName"
+}
+
 android {
     namespace = "com.example.qround"
     compileSdk {
@@ -14,8 +23,8 @@ android {
         applicationId = "com.example.qround"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

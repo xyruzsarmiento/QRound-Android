@@ -1,6 +1,7 @@
 package com.example.qround.ui
 
 import android.app.Application
+import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.LruCache
@@ -13,10 +14,13 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.qround.QRoundApplication
 import com.example.qround.data.AppVersionInfo
 import com.example.qround.data.ExtractedQr
+import com.example.qround.data.OtaDownloadState
+import com.example.qround.data.OtaUpdateManager
 import com.example.qround.data.OwnerType
 import com.example.qround.data.QrCodeEntity
 import com.example.qround.data.QrRepository
 import com.example.qround.data.VersionRepository
+import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -83,6 +87,8 @@ class QrOrganizerViewModel(
     private val _updateInfo = MutableStateFlow<AppVersionInfo?>(null)
     val updateInfo: StateFlow<AppVersionInfo?> = _updateInfo.asStateFlow()
 
+    val otaDownloadState: StateFlow<OtaDownloadState> = OtaUpdateManager.downloadState
+
     private val selectedFilter = MutableStateFlow(OwnerFilter.ALL)
     private val searchQuery = MutableStateFlow("")
     private var latestAllItems: List<QrCodeEntity> = emptyList()
@@ -91,9 +97,15 @@ class QrOrganizerViewModel(
         checkForUpdates()
     }
 
-    fun checkForUpdates() {
+    fun checkForUpdates(isManualCheck: Boolean = false) {
         viewModelScope.launch {
-            val remoteVersion = VersionRepository.fetchLatestVersion() ?: return@launch
+            val remoteVersion = VersionRepository.fetchLatestVersion()
+            if (remoteVersion == null) {
+                if (isManualCheck) {
+                    _events.tryEmit("Unable to connect to update server.")
+                }
+                return@launch
+            }
             val localVersionCode = try {
                 val app = getApplication<Application>()
                 val pInfo = app.packageManager.getPackageInfo(app.packageName, 0)
@@ -109,8 +121,35 @@ class QrOrganizerViewModel(
 
             if (remoteVersion.versionCode > localVersionCode) {
                 _updateInfo.value = remoteVersion
+                if (isManualCheck) {
+                    _events.tryEmit("New update available (v${remoteVersion.versionName})")
+                }
+            } else {
+                if (isManualCheck) {
+                    _events.tryEmit("QRound is up to date (v${remoteVersion.versionName})")
+                }
             }
         }
+    }
+
+    fun startOtaDownload(info: AppVersionInfo) {
+        val apkUrl = info.apkUrl ?: return
+        viewModelScope.launch {
+            OtaUpdateManager.downloadApk(getApplication(), apkUrl, info.versionCode)
+        }
+    }
+
+    fun installDownloadedApk(context: Context, apkFile: File) {
+        if (!OtaUpdateManager.canInstallPackages(context)) {
+            OtaUpdateManager.openInstallUnknownAppsSettings(context)
+        } else {
+            OtaUpdateManager.installApk(context, apkFile)
+        }
+    }
+
+    fun dismissUpdateDialog() {
+        _updateInfo.value = null
+        OtaUpdateManager.resetState()
     }
 
     private val _activeDetailId = MutableStateFlow<Long?>(null)

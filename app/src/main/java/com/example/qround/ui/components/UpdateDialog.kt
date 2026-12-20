@@ -1,75 +1,98 @@
 package com.example.qround.ui.components
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.qround.data.AppVersionInfo
+import com.example.qround.data.OtaDownloadState
+import java.io.File
 
 @Composable
 fun UpdateDialog(
-    latestVersionName: String,
-    updateUrl: String = "https://www.qround.vercel.app"
+    versionInfo: AppVersionInfo,
+    downloadState: OtaDownloadState,
+    onStartDownload: () -> Unit,
+    onInstallApk: (File) -> Unit,
+    onDismiss: () -> Unit
 ) {
-    val context = LocalContext.current
 
+    val ready = downloadState is OtaDownloadState.Downloaded
+    val busy = downloadState is OtaDownloadState.Downloading
+    val failed = downloadState is OtaDownloadState.Error
+    val canClose = !versionInfo.isMandatory && !busy
     AlertDialog(
-        onDismissRequest = {
-            // Force update: do not allow dismissal
-        },
-        icon = {
-            Icon(
-                imageVector = Icons.Default.SystemUpdate,
-                contentDescription = null,
-                modifier = Modifier.size(48.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        },
+        onDismissRequest = { if (canClose) onDismiss() },
+        containerColor = MaterialTheme.colorScheme.surface,
         title = {
-            Text(
-                text = "NEW UPDATE",
-                style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Center
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("QRound ${versionInfo.versionName}", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary)
+                Text(when {
+                    ready -> "Ready to install"
+                    failed -> "Update interrupted"
+                    busy -> "Downloading update"
+                    else -> "Update available"
+                }, style = MaterialTheme.typography.headlineMedium)
+            }
         },
         text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "A new version ($latestVersionName) of QRound is available. You must update the app to continue using it.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = updateUrl,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center
-                )
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                when (downloadState) {
+                    is OtaDownloadState.Downloading -> {
+                        if (downloadState.totalBytes > 0) {
+                            LinearProgressIndicator(progress = { downloadState.progress }, modifier = Modifier.fillMaxWidth())
+                            Text("${formatFileSize(downloadState.downloadedBytes)} of ${formatFileSize(downloadState.totalBytes)}")
+                        } else {
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                            Text("${formatFileSize(downloadState.downloadedBytes)} downloaded")
+                        }
+                    }
+                    is OtaDownloadState.Error -> Text(downloadState.message, color = MaterialTheme.colorScheme.error)
+                    is OtaDownloadState.Downloaded -> Text("Confirm the update in the Android installer to finish.")
+                    OtaDownloadState.Idle -> {
+                        versionInfo.releaseNotes?.takeIf { it.isNotBlank() }?.let { notes ->
+                            Text("What changed", style = MaterialTheme.typography.titleMedium)
+                            notes.lines().filter { it.isNotBlank() }.forEach {
+                                Row {
+                                    Text("\u2022  ", color = MaterialTheme.colorScheme.primary)
+                                    Text(it.trim().removePrefix("- "))
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(updateUrl))
-                    context.startActivity(intent)
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(text = "Update Now")
+            if (!busy) Button(onClick = {
+                if (downloadState is OtaDownloadState.Downloaded) onInstallApk(downloadState.apkFile)
+                else onStartDownload()
+            }, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
+                Text(when {
+                    ready -> "Install now"
+                    failed -> "Try again"
+                    else -> "Download update"
+                })
             }
         },
-        dismissButton = {}
+        dismissButton = {
+            if (canClose) TextButton(onDismiss, Modifier.fillMaxWidth()) { Text("Later") }
+        }
     )
+}
+
+private fun formatFileSize(bytes: Long): String {
+    if (bytes <= 0) return ""
+    val kb = bytes / 1024.0
+    val mb = kb / 1024.0
+    return when {
+        mb >= 1.0 -> String.format("%.1f MB", mb)
+        kb >= 1.0 -> String.format("%.0f KB", kb)
+        else -> "$bytes B"
+    }
 }

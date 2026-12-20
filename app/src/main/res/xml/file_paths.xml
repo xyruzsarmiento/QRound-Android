@@ -3,4 +3,7 @@
     <files-path
         name="qr_images"
         path="qr_images/" />
+    <cache-path
+        name="downloaded_apks"
+        path="apks/" />
 </paths>

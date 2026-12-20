@@ -20,14 +20,14 @@ private val QRoundLightColorScheme = lightColorScheme(
     onBackground = QRoundColors.PrimaryText,
     surface = QRoundColors.CardBackground,
     onSurface = QRoundColors.PrimaryText,
-    surfaceVariant = QRoundColors.SoftLavenderSurface,
+    surfaceVariant = QRoundColors.Mist,
     onSurfaceVariant = QRoundColors.SecondaryText,
     surfaceContainerLowest = QRoundColors.CardBackground,
     surfaceContainerLow = QRoundColors.CardBackground,
-    surfaceContainer = QRoundColors.SoftLavenderSurface,
+    surfaceContainer = QRoundColors.Mist,
     surfaceContainerHigh = QRoundColors.Lavender,
     surfaceContainerHighest = QRoundColors.Lavender,
-    outline = QRoundColors.Border,
+    outline = QRoundColors.SecondaryText,
     outlineVariant = QRoundColors.Border,
     error = QRoundColors.ErrorRed,
     errorContainer = QRoundColors.ErrorContainer
@@ -39,6 +39,10 @@ fun QRoundTheme(
 ) {
     MaterialTheme(
         colorScheme = QRoundLightColorScheme,
+        shapes = androidx.compose.material3.Shapes(
+            large = androidx.compose.foundation.shape.RoundedCornerShape(androidx.compose.ui.unit.Dp(18f)),
+            extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(androidx.compose.ui.unit.Dp(24f))
+        ),
         typography = QRoundTypography,
         content = content
     )

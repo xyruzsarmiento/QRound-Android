@@ -1,7 +1,7 @@
 package com.example.qround.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,8 +29,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.qround.data.ExtractedQr
@@ -69,13 +66,13 @@ fun QrSelectionSheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Select QR Code",
-                        style = MaterialTheme.typography.titleLarge,
+                        text = "Choose a code",
+                        style = MaterialTheme.typography.headlineMedium,
                         color = QRoundColors.PrimaryText
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${candidates.size} QR codes detected. Choose which one to save.",
+                        text = "${candidates.size} codes found in this image. Tap one to save it.",
                         style = MaterialTheme.typography.bodySmall,
                         color = QRoundColors.SecondaryText
                     )
@@ -83,12 +80,12 @@ fun QrSelectionSheet(
 
                 Surface(
                     shape = CircleShape,
-                    color = QRoundColors.SoftLavenderSurface,
+                    color = QRoundColors.Mist,
                     border = BorderStroke(1.dp, QRoundColors.Border)
                 ) {
                     IconButton(
                         onClick = onDismiss,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
@@ -100,55 +97,34 @@ fun QrSelectionSheet(
                 }
             }
 
-            candidates.forEachIndexed { index, candidate ->
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = QRoundColors.Background,
-                    border = BorderStroke(1.dp, QRoundColors.Border),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .clickable { onSelect(candidate) }
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        QrBitmapFrame(
-                            bitmap = candidate.bitmap,
-                            contentDescription = "Detected QR ${index + 1}",
-                            modifier = Modifier.size(72.dp),
-                            framePadding = 6.dp,
-                            cornerRadius = 12.dp,
-                            containerColor = Color.White
-                        )
 
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "QR Code ${index + 1}",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = QRoundColors.PrimaryText
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = candidate.decodedContent,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = QRoundColors.SecondaryText,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
+            candidates.chunked(2).forEachIndexed { row, pair ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    pair.forEachIndexed { column, candidate ->
+                        val number = row * 2 + column + 1
+                        Surface(
+                            onClick = { onSelect(candidate) },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(18.dp),
+                            color = QRoundColors.Mist,
+                            border = BorderStroke(1.dp, QRoundColors.Border)
+                        ) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                QrBitmapFrame(candidate.bitmap, "Detected QR $number",
+                                    Modifier.fillMaxWidth().aspectRatio(1f), framePadding = 10.dp)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Code $number", Modifier.weight(1f),
+                                        style = MaterialTheme.typography.titleMedium)
+                                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null,
+                                        tint = QRoundColors.PrimaryPurple)
+                                }
+                                Text(candidate.decodedContent, style = MaterialTheme.typography.bodySmall,
+                                    color = QRoundColors.SecondaryText, minLines = 2,
+                                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
                         }
-
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = QRoundColors.PrimaryPurple
-                        )
                     }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
